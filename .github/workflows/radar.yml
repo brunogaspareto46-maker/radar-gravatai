@@ -50,6 +50,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_RADAR: ${{ secrets.TELEGRAM_CHAT_RADAR }}
           IA_API_KEY: ${{ secrets.IA_API_KEY }}
+          IA_LINHA_EDITORIAL: ${{ secrets.IA_LINHA_EDITORIAL }}
           IA_API_URL: ${{ vars.IA_API_URL }}
           IA_MODELOS: ${{ vars.IA_MODELOS }}
           RELEVANCIA_MINIMA: ${{ vars.RELEVANCIA_MINIMA }}

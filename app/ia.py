@@ -43,7 +43,13 @@ informações sobre gastos, licitação grande, mudança em saúde, educação o
   2 = rotina com algum interesse local.
   1 = burocracia sem interesse público: atas, homenagens, correspondências, comunicados internos, notícias de outras cidades.
 - por_que_importa: 1 frase sobre o interesse público. Deixe vazio se relevancia for 1 ou 2.
-- angulo: sugestão curta de ângulo de matéria ou pergunta a fazer. Deixe vazio se relevancia for 1 ou 2."""
+- angulo: sugestão curta de ângulo de matéria ou pergunta a fazer. Deixe vazio se relevancia for 1 ou 2.
+- manchete: veja abaixo. Deixe vazio se relevancia for 1 ou 2."""
+
+REGRA_MANCHETE = ("\n\nManchete: sugestão de manchete para o Sob Vigia (até 90 caracteres), no tom desta "
+                  "linha editorial: {linha}. Use só fatos do texto: pode ser dura e opinativa no enfoque, "
+                  "mas sem acusar ninguém de crime nem afirmar o que o texto não sustenta.")
+
 
 
 class AnaliseItem(BaseModel):
@@ -51,12 +57,14 @@ class AnaliseItem(BaseModel):
     relevancia: int
     por_que_importa: str
     angulo: str
+    manchete: str = ""
 
 
 def analisar_item(fonte_rotulo: str, titulo: str, url: str, texto: str) -> AnaliseItem:
     texto = (texto or "(sem texto adicional)")[:LIMITE_ITEM]
     conteudo = f"Fonte: {fonte_rotulo}\nTítulo: {titulo}\n\n{texto}"
-    r = llm.perguntar(SISTEMA_RADAR, conteudo, AnaliseItem)
+    sistema = SISTEMA_RADAR + REGRA_MANCHETE.format(linha=config.IA_LINHA_EDITORIAL)
+    r = llm.perguntar(sistema, conteudo, AnaliseItem)
     r.relevancia = max(1, min(5, r.relevancia))
     return r
 
@@ -76,7 +84,7 @@ Ignore rotina: férias, licenças, progressões, designações e dispensas de fu
 Se houver muitas nomeações ou exonerações parecidas no mesmo bloco, junte em um único destaque.
 
 Para cada ato escolhido: numero (o N de [#N]), titulo curto, resumo de 1 ou 2 frases com nomes e \
-valores exatamente como estão no texto, e relevancia de 2 a 5 (5 = furo ou escândalo potencial, \
+valores exatamente como estão no texto, manchete (veja abaixo) e relevancia de 2 a 5 (5 = furo ou escândalo potencial, \
 4 = matéria forte, 3 = vale acompanhar, 2 = rotina com algum interesse). Se nada for relevante, \
 devolva a lista vazia."""
 
@@ -89,6 +97,7 @@ class DestaqueAto(BaseModel):
     titulo: str
     resumo: str
     relevancia: int
+    manchete: str = ""
 
 
 class BlocoDiario(BaseModel):
@@ -100,6 +109,7 @@ class Destaque(BaseModel):
     resumo: str
     relevancia: int
     pagina: int
+    manchete: str = ""
 
 
 class AnaliseDiario(BaseModel):
@@ -161,14 +171,15 @@ def analisar_diario(titulo: str, data: str, texto: str) -> AnaliseDiario:
     destaques: list[Destaque] = []
     ja_citados: set[int] = set()
     for bloco in blocos:
-        r = llm.perguntar(SISTEMA_DIARIO, f"Edição: {titulo} — {data}\n\n{bloco}", BlocoDiario)
+        r = llm.perguntar(SISTEMA_DIARIO + REGRA_MANCHETE.format(linha=config.IA_LINHA_EDITORIAL), f"Edição: {titulo} — {data}\n\n{bloco}", BlocoDiario)
         for d in r.destaques:
             if d.numero in ja_citados:
                 continue
             ja_citados.add(d.numero)
             pagina = atos[d.numero - 1]["pagina"] if 1 <= d.numero <= len(atos) else 0
             destaques.append(Destaque(titulo=d.titulo, resumo=d.resumo,
-                                      relevancia=max(1, min(5, d.relevancia)), pagina=pagina))
+                                      relevancia=max(1, min(5, d.relevancia)), pagina=pagina,
+                                      manchete=d.manchete))
     destaques.sort(key=lambda d: -d.relevancia)
 
     tipos: dict[str, int] = {}

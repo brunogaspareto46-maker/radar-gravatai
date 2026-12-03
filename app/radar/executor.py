@@ -22,10 +22,10 @@ class Alerta:
 def _alerta_item(fonte: Fonte, item: Item) -> Alerta:
     try:
         a = ia.analisar_item(fonte.rotulo, item.titulo, item.url, item.texto)
-        rel, resumo, porque, angulo = a.relevancia, a.resumo, a.por_que_importa, a.angulo
+        rel, resumo, porque, angulo, manchete = a.relevancia, a.resumo, a.por_que_importa, a.angulo, a.manchete
     except Exception as e:  # sem análise, o alerta sai assim mesmo: melhor saber do que perder
         log.warning("Falha na análise de %s/%s: %s", fonte.nome, item.uid, e)
-        rel, resumo, porque, angulo = 3, "(não foi possível analisar automaticamente)", "", ""
+        rel, resumo, porque, angulo, manchete = 3, "(não foi possível analisar automaticamente)", "", "", ""
     partes = [f"{ICONE[rel]} <b>{escape(fonte.rotulo)}</b>", f"<b>{escape(item.titulo)}</b>"]
     if item.data:
         partes.append(f"<i>{escape(item.data)}</i>")
@@ -35,6 +35,8 @@ def _alerta_item(fonte: Fonte, item: Item) -> Alerta:
         partes.append(f"💡 {escape(porque)}")
     if angulo:
         partes.append(f"🎯 {escape(angulo)}")
+    if manchete:
+        partes.append(f"📣 <b>Manchete:</b> {escape(manchete)}")
     partes.append(f'\n🔗 <a href="{escape(item.url, quote=True)}">Abrir</a>  ·  relevância {rel}/5')
     return Alerta(item, "\n".join(partes), enviar=rel >= config.RELEVANCIA_MINIMA)
 
@@ -53,7 +55,8 @@ def _alerta_diario(fonte: Fonte, item: Item) -> Alerta:
     if not destaques:
         linhas.append("Nenhum destaque relevante nesta edição.")
     for d in destaques:
-        linhas.append(f"{ICONE[d.relevancia]} <b>{escape(d.titulo)}</b> (p. {d.pagina})\n{escape(d.resumo)}\n")
+        manchete = f"📣 {escape(d.manchete)}\n" if d.manchete else ""
+        linhas.append(f"{ICONE[d.relevancia]} <b>{escape(d.titulo)}</b> (p. {d.pagina})\n{escape(d.resumo)}\n{manchete}")
     linhas.append(link)
     return Alerta(item, "\n".join(linhas), enviar=True)
 

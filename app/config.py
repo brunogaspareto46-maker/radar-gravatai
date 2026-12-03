@@ -26,6 +26,9 @@ def _lista(nome: str, padrao: str = "") -> list[str]:
 IA_PROVEDOR = _txt("IA_PROVEDOR", "api").lower()
 IA_API_URL = _txt("IA_API_URL", "https://api.groq.com/openai/v1").rstrip("/")
 IA_API_KEY = _txt("IA_API_KEY")
+# Linha editorial usada nas sugestões de manchete. Para não ficar no código público, guarde a sua
+# no segredo IA_LINHA_EDITORIAL do GitHub.
+IA_LINHA_EDITORIAL = _txt("IA_LINHA_EDITORIAL", "crítica e fiscalizadora: cobra o poder público e dá voz a quem é afetado")
 IA_MODELOS = _lista("IA_MODELOS", "openai/gpt-oss-120b,llama-3.3-70b-versatile,openai/gpt-oss-20b,llama-3.1-8b-instant")
 
 # Ollama (só se IA_PROVEDOR=ollama)
