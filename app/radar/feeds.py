@@ -1,0 +1,54 @@
+"""Fontes por RSS: vídeos/transmissões no YouTube e Google Notícias."""
+from urllib.parse import quote
+
+import feedparser
+
+from .. import config
+from .base import Fonte, Item, cliente_http
+
+
+def _ler_feed(url: str):
+    with cliente_http() as http:
+        r = http.get(url)
+        r.raise_for_status()
+    feed = feedparser.parse(r.content)
+    if feed.bozo and not feed.entries:
+        raise RuntimeError(f"Feed inválido: {feed.bozo_exception}")
+    return feed
+
+
+class YouTube(Fonte):
+    nome = "youtube"
+    rotulo = "YouTube · vídeo ou transmissão"
+    rapida = True
+
+    def listar(self) -> list[Item]:
+        itens = []
+        for canal in config.YOUTUBE_CANAIS:
+            feed = _ler_feed(f"https://www.youtube.com/feeds/videos.xml?channel_id={canal}")
+            autor = feed.feed.get("title", canal)
+            for e in feed.entries:
+                itens.append(Item(fonte=self.nome, uid=e.get("yt_videoid") or e.link, titulo=e.title,
+                                  url=e.link, data=f"{autor} · {e.get('published', '')[:10]}",
+                                  texto=f"Canal: {autor}\nTítulo: {e.title}\nDescrição: {e.get('summary', '')[:3000]}"))
+        return itens
+
+
+class GoogleNoticias(Fonte):
+    """Serve para saber quando outro veículo publicou algo sobre Gravataí."""
+    nome = "google_noticias"
+    rotulo = "Na imprensa"
+    rapida = False
+    max_por_rodada = 25
+
+    def listar(self) -> list[Item]:
+        itens = []
+        for busca in config.GOOGLE_NEWS_BUSCAS:
+            url = (f"https://news.google.com/rss/search?q={quote(busca)}+when:2d"
+                   "&hl=pt-BR&gl=BR&ceid=BR:pt-419")
+            for e in _ler_feed(url).entries:
+                veiculo = (e.get("source") or {}).get("title", "")
+                itens.append(Item(fonte=self.nome, uid=e.get("id") or e.link, titulo=e.title, url=e.link,
+                                  data=f"{veiculo} · {e.get('published', '')[:16]}",
+                                  texto=f"Manchete: {e.title}\nVeículo: {veiculo}"))
+        return itens

@@ -1,0 +1,19 @@
+name: Descobrir ID do chat do Telegram
+
+on:
+  workflow_dispatch:
+
+jobs:
+  descobrir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx python-dotenv
+      - name: Listar chats
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          DATA_DIR: /tmp/radar
+        run: python -m app.descobrir_chat

@@ -1,0 +1,55 @@
+"""Configuração lida do arquivo .env (veja .env.example)."""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def _txt(nome: str, padrao: str = "") -> str:
+    # Variável vazia conta como não preenchida (o GitHub Actions passa "" quando não existe).
+    return (os.getenv(nome) or "").strip() or padrao
+
+
+def _int(nome: str, padrao: int) -> int:
+    valor = _txt(nome)
+    return int(valor) if valor else padrao
+
+
+def _lista(nome: str, padrao: str = "") -> list[str]:
+    return [x.strip() for x in _txt(nome, padrao).split(",") if x.strip()]
+
+
+# --- IA open source do Radar ---
+# "api" = serviço gratuito compatível com OpenAI (padrão: Groq). "ollama" = roda no próprio servidor.
+IA_PROVEDOR = _txt("IA_PROVEDOR", "api").lower()
+IA_API_URL = _txt("IA_API_URL", "https://api.groq.com/openai/v1").rstrip("/")
+IA_API_KEY = _txt("IA_API_KEY")
+IA_MODELOS = _lista("IA_MODELOS", "openai/gpt-oss-120b,llama-3.3-70b-versatile,openai/gpt-oss-20b,llama-3.1-8b-instant")
+
+# Ollama (só se IA_PROVEDOR=ollama)
+OLLAMA_URL = _txt("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+OLLAMA_MODELO = _txt("OLLAMA_MODELO", "qwen2.5:7b")
+OLLAMA_CONTEXTO = _int("OLLAMA_CONTEXTO", 8192)
+OLLAMA_TIMEOUT_S = _int("OLLAMA_TIMEOUT_S", 900)
+
+# --- Telegram ---
+TELEGRAM_TOKEN = _txt("TELEGRAM_TOKEN")
+# Onde caem os alertas do Radar (pode ser um grupo da equipe).
+TELEGRAM_CHAT_RADAR = _txt("TELEGRAM_CHAT_RADAR")
+
+# --- Radar ---
+INTERVALO_RAPIDO_MIN = _int("INTERVALO_RAPIDO_MIN", 5)    # Câmara, Diário Oficial, notícias oficiais
+INTERVALO_LENTO_MIN = _int("INTERVALO_LENTO_MIN", 30)     # PNCP, Google Notícias, YouTube
+RELEVANCIA_MINIMA = _int("RELEVANCIA_MINIMA", 2)          # 1 a 5: abaixo disso o alerta não é enviado
+FONTES_DESLIGADAS = set(_lista("FONTES_DESLIGADAS"))
+YOUTUBE_CANAIS = _lista("YOUTUBE_CANAIS", "UC-fyfw7PSa-WFhfNbMwkWcw")  # canal da Câmara de Gravataí
+GOOGLE_NEWS_BUSCAS = _lista("GOOGLE_NEWS_BUSCAS", "Gravataí")
+PNCP_CNPJ_PREFEITURA = _txt("PNCP_CNPJ_PREFEITURA", "87890992000158")
+IBGE_GRAVATAI = "4309209"
+
+# --- Arquivos ---
+DATA_DIR = Path(_txt("DATA_DIR", "./dados"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+ESTADO_PATH = Path(_txt("ESTADO_PATH", str(DATA_DIR / "estado.json")))
