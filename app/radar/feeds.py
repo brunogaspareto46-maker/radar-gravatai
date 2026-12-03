@@ -1,4 +1,6 @@
-"""Fontes por RSS: vídeos/transmissões no YouTube e Google Notícias."""
+"""Fontes por RSS: sites locais, vídeos/transmissões no YouTube e Google Notícias."""
+import re
+from html import unescape
 from urllib.parse import quote
 
 import feedparser
@@ -51,4 +53,33 @@ class GoogleNoticias(Fonte):
                 itens.append(Item(fonte=self.nome, uid=e.get("id") or e.link, titulo=e.title, url=e.link,
                                   data=f"{veiculo} · {e.get('published', '')[:16]}",
                                   texto=f"Manchete: {e.title}\nVeículo: {veiculo}"))
+        return itens
+
+
+def _sem_html(t: str) -> str:
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", t or ""))).strip()
+
+
+class SitesLocais(Fonte):
+    """Portais de notícia da região (Giro de Gravataí, O Repórter...). A IA descarta o que não for de Gravataí."""
+    nome = "sites_locais"
+    rotulo = "Site local"
+    rapida = True
+
+    def listar(self) -> list[Item]:
+        itens, erros = [], []
+        for url in config.SITES_LOCAIS:
+            try:
+                feed = _ler_feed(url)
+            except Exception as e:  # um site fora do ar não derruba os outros
+                erros.append(f"{url}: {e}")
+                continue
+            site = feed.feed.get("title", url)
+            for e in feed.entries:
+                corpo = (e.get("content") or [{}])[0].get("value") or e.get("summary", "")
+                itens.append(Item(fonte=self.nome, uid=e.get("id") or e.link, titulo=e.title, url=e.link,
+                                  data=f"{site} · {e.get('published', '')[:16]}",
+                                  texto=f"Site: {site}\nTítulo: {e.title}\n\n{_sem_html(corpo)[:6000]}"))
+        if erros and not itens:
+            raise RuntimeError("; ".join(erros))
         return itens

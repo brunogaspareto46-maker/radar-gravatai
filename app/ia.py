@@ -31,7 +31,8 @@ tarifa ou imposto, nomeação suspeita, veto polêmico, CPI, denúncia, decisão
 informações sobre gastos, licitação grande, mudança em saúde, educação ou transporte.
   3 = vale acompanhar: projeto de vereador com impacto real, pauta de sessão com votação importante.
   2 = rotina com algum interesse local.
-  1 = burocracia sem interesse público: atas, homenagens, correspondências, comunicados internos.
+  1 = burocracia sem interesse público: atas, homenagens, correspondências, comunicados internos; \
+e também qualquer notícia que não seja sobre Gravataí (ex.: só sobre Cachoeirinha ou outra cidade).
 - por_que_importa: 1 frase sobre o interesse público. Deixe vazio se relevancia for 1 ou 2.
 - angulo: sugestão curta de ângulo de matéria ou pergunta a fazer. Deixe vazio se relevancia for 1 ou 2."""
 

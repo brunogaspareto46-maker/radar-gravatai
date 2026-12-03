@@ -55,6 +55,7 @@ jobs:
           RELEVANCIA_MINIMA: ${{ vars.RELEVANCIA_MINIMA }}
           FONTES_DESLIGADAS: ${{ vars.FONTES_DESLIGADAS }}
           GOOGLE_NEWS_BUSCAS: ${{ vars.GOOGLE_NEWS_BUSCAS }}
+          SITES_LOCAIS: ${{ vars.SITES_LOCAIS }}
           ESTADO_PATH: estado/estado.json
           DATA_DIR: estado
         run: python -m app.radar_uma_vez

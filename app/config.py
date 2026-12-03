@@ -46,6 +46,8 @@ RELEVANCIA_MINIMA = _int("RELEVANCIA_MINIMA", 2)          # 1 a 5: abaixo disso 
 FONTES_DESLIGADAS = set(_lista("FONTES_DESLIGADAS"))
 YOUTUBE_CANAIS = _lista("YOUTUBE_CANAIS", "UC-fyfw7PSa-WFhfNbMwkWcw")  # canal da Câmara de Gravataí
 GOOGLE_NEWS_BUSCAS = _lista("GOOGLE_NEWS_BUSCAS", "Gravataí")
+# Feeds RSS de sites de notícia locais (sites WordPress: endereço + /feed/)
+SITES_LOCAIS = _lista("SITES_LOCAIS", "https://girodegravatai.com.br/feed/,https://www.oreporter.net/feed/")
 PNCP_CNPJ_PREFEITURA = _txt("PNCP_CNPJ_PREFEITURA", "87890992000158")
 IBGE_GRAVATAI = "4309209"
 

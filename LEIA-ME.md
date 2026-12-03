@@ -15,6 +15,7 @@ Você não instala nada e não contrata servidor. Só cria três contas gratuita
 | Diário Oficial do Município | Cada edição nova, separada ato por ato (decretos, portarias, dispensas…), com os destaques | 5 min |
 | Prefeitura · notícias | Notícias oficiais da Prefeitura | 5 min |
 | YouTube da Câmara | Sessões, comissões e transmissões | 5 min |
+| Sites locais | Giro de Gravataí e O Repórter (só o que for de Gravataí) | 5 min |
 | PNCP · licitações e contratos | Pregões, dispensas, inexigibilidades e contratos de Gravataí | 30 min |
 | Google Notícias | O que a imprensa publicou sobre Gravataí | 30 min |
 
@@ -84,6 +85,7 @@ Em **Settings → Secrets and variables → Actions → aba Variables → New re
 | `RELEVANCIA_MINIMA` | `3` | Receber menos alertas (padrão: 2) |
 | `FONTES_DESLIGADAS` | `google_noticias,youtube` | Desligar fontes |
 | `GOOGLE_NEWS_BUSCAS` | `Gravataí,Câmara de Gravataí` | Buscas na imprensa |
+| `SITES_LOCAIS` | `https://girodegravatai.com.br/feed/,https://outro.site/feed/` | Sites locais acompanhados (lista completa, separada por vírgula) |
 | `IA_MODELOS` | `llama-3.3-70b-versatile` | Escolher os modelos da Groq |
 | `IA_API_URL` | `https://openrouter.ai/api/v1` | Usar outro serviço gratuito compatível (a chave vai em `IA_API_KEY`) |
 
