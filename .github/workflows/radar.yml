@@ -42,7 +42,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: estado
-          key: estado-${{ github.run_id }}
+          key: estado-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: estado-
 
       - name: Rodar o Radar
@@ -64,7 +64,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: estado
-          key: estado-${{ github.run_id }}
+          key: estado-${{ github.run_id }}-${{ github.run_attempt }}
 
       # O GitHub desliga agendamentos de repositórios sem nenhum commit há 60 dias.
       - name: Manter o agendamento ativo
