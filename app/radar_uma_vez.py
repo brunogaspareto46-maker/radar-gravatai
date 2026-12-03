@@ -30,12 +30,12 @@ def _partes(texto: str, limite: int = 4000) -> list[str]:
     return partes
 
 
-def enviar(texto_html: str) -> None:
+def enviar(texto_html: str, chat: str | None = None, previa: bool = False) -> None:
     for parte in _partes(texto_html):
         for _ in range(3):
             r = httpx.post(f"{TELEGRAM}/sendMessage", timeout=30, json={
-                "chat_id": config.TELEGRAM_CHAT_RADAR, "text": parte, "parse_mode": "HTML",
-                "link_preview_options": {"is_disabled": True},
+                "chat_id": chat or config.TELEGRAM_CHAT_RADAR, "text": parte, "parse_mode": "HTML",
+                "link_preview_options": {"is_disabled": not previa},
             })
             if r.status_code == 429:  # limite do Telegram: espera e tenta de novo
                 time.sleep(r.json().get("parameters", {}).get("retry_after", 5) + 1)
@@ -87,6 +87,11 @@ def main() -> int:
             if a.enviar:
                 enviar(a.texto_html)
                 total += 1
+            if a.texto_publico and config.TELEGRAM_CHAT_PUBLICO:
+                try:  # problema no canal não pode travar os alertas da redação
+                    enviar(a.texto_publico, chat=config.TELEGRAM_CHAT_PUBLICO, previa=True)
+                except Exception:
+                    log.exception("Não consegui publicar no canal público")
             estado.marcar_vistos(fonte.nome, [a.item.uid])  # só depois de enviar: nada se perde
         log.info("%s: %d novo(s)", fonte.nome, len(alertas))
     if not estado.aviso_feito("radar_ligado"):

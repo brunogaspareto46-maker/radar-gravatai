@@ -49,6 +49,9 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_RADAR: ${{ secrets.TELEGRAM_CHAT_RADAR }}
+          TELEGRAM_CHAT_PUBLICO: ${{ secrets.TELEGRAM_CHAT_PUBLICO }}
+          PUBLICO_RELEVANCIA_MINIMA: ${{ vars.PUBLICO_RELEVANCIA_MINIMA }}
+          PUBLICO_ASSINATURA: ${{ vars.PUBLICO_ASSINATURA }}
           IA_API_KEY: ${{ secrets.IA_API_KEY }}
           IA_LINHA_EDITORIAL: ${{ secrets.IA_LINHA_EDITORIAL }}
           IA_API_URL: ${{ vars.IA_API_URL }}

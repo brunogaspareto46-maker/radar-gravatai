@@ -73,6 +73,7 @@ A primeira rodada só memoriza. Os alertas começam quando sair algo novo.
 - **Limites gratuitos da Groq:** se um modelo bater o limite do dia, o Radar passa pro próximo da lista
   (`gpt-oss-120b` → `llama-3.3-70b` → `gpt-oss-20b` → `llama-3.1-8b`). Se todos baterem,
   o alerta sai mesmo assim, só sem a análise.
+- **Canal público (opcional):** crie o segredo `TELEGRAM_CHAT_PUBLICO` com o ID do canal (começa com -100). Ele recebe só título, resumo e link das notícias com nota 3+, sem ângulo nem manchete.
 - **Fonte fora do ar:** se uma fonte falhar 3 vezes seguidas, o Radar avisa no Telegram e avisa de novo quando ela voltar.
 - **Histórico:** cada rodada aparece na aba **Actions**. Se der erro, abra a rodada vermelha pra ver o motivo.
 - **Agendamento:** o GitHub desliga agendamentos de repositórios parados há 60 dias. O Radar faz
@@ -84,6 +85,8 @@ Em **Settings → Secrets and variables → Actions → aba Variables → New re
 | Variável | Exemplo | Para quê |
 |---|---|---|
 | `RELEVANCIA_MINIMA` | `3` | Receber menos alertas (padrão: 2) |
+| `PUBLICO_RELEVANCIA_MINIMA` | `4` | Nota mínima para ir ao canal público (padrão: 3) |
+| `PUBLICO_ASSINATURA` | `📡 Sob Vigia · @sobvigia` | Assinatura no fim de cada post do canal público |
 | `FONTES_DESLIGADAS` | `google_noticias,youtube` | Desligar fontes |
 | `GOOGLE_NEWS_BUSCAS` | `Gravataí,Câmara de Gravataí` | Buscas na imprensa |
 | `SITES_LOCAIS` | `https://girodegravatai.com.br/feed/,https://outro.site/feed/` | Sites locais acompanhados (lista completa, separada por vírgula) |

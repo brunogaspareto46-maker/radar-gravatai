@@ -17,15 +17,22 @@ class Alerta:
     item: Item
     texto_html: str     # pronto para o Telegram
     enviar: bool        # False = abaixo da relevância mínima (só marca como visto)
+    texto_publico: str = ""  # versão para o canal público (só fatos); vazio = não publicar
+
+
+def _publico(corpo: str) -> str:
+    return f"{corpo}\n\n{escape(config.PUBLICO_ASSINATURA)}" if config.PUBLICO_ASSINATURA else corpo
 
 
 def _alerta_item(fonte: Fonte, item: Item) -> Alerta:
     try:
         a = ia.analisar_item(fonte.rotulo, item.titulo, item.url, item.texto)
         rel, resumo, porque, angulo, manchete = a.relevancia, a.resumo, a.por_que_importa, a.angulo, a.manchete
+        analisado = True
     except Exception as e:  # sem análise, o alerta sai assim mesmo: melhor saber do que perder
         log.warning("Falha na análise de %s/%s: %s", fonte.nome, item.uid, e)
         rel, resumo, porque, angulo, manchete = 3, "(não foi possível analisar automaticamente)", "", "", ""
+        analisado = False  # sem resumo confiável, nada vai para o canal público
     partes = [f"{ICONE[rel]} <b>{escape(fonte.rotulo)}</b>", f"<b>{escape(item.titulo)}</b>"]
     if item.data:
         partes.append(f"<i>{escape(item.data)}</i>")
@@ -38,7 +45,12 @@ def _alerta_item(fonte: Fonte, item: Item) -> Alerta:
     if manchete:
         partes.append(f"📣 <b>Manchete:</b> {escape(manchete)}")
     partes.append(f'\n🔗 <a href="{escape(item.url, quote=True)}">Abrir</a>  ·  relevância {rel}/5')
-    return Alerta(item, "\n".join(partes), enviar=rel >= config.RELEVANCIA_MINIMA)
+    publico = ""
+    if analisado and rel >= config.PUBLICO_RELEVANCIA_MINIMA:
+        origem = item.data.split(" · ")[0] if fonte.nome in ("sites_locais", "google_noticias") else fonte.rotulo
+        publico = _publico(f"<b>{escape(item.titulo)}</b>\n\n{escape(resumo)}\n\n"
+                           f'🔗 <a href="{escape(item.url, quote=True)}">{escape(origem)}</a>')
+    return Alerta(item, "\n".join(partes), enviar=rel >= config.RELEVANCIA_MINIMA, texto_publico=publico)
 
 
 def _alerta_diario(fonte: Fonte, item: Item) -> Alerta:
@@ -58,7 +70,14 @@ def _alerta_diario(fonte: Fonte, item: Item) -> Alerta:
         manchete = f"📣 {escape(d.manchete)}\n" if d.manchete else ""
         linhas.append(f"{ICONE[d.relevancia]} <b>{escape(d.titulo)}</b> (p. {d.pagina})\n{escape(d.resumo)}\n{manchete}")
     linhas.append(link)
-    return Alerta(item, "\n".join(linhas), enviar=True)
+    pub = [d for d in a.destaques if d.relevancia >= config.PUBLICO_RELEVANCIA_MINIMA]
+    publico = ""
+    if pub:
+        corpo = [f"📰 <b>Diário Oficial de Gravataí</b> — {escape(item.data)}", ""]
+        corpo += [f"• <b>{escape(d.titulo)}</b>: {escape(d.resumo)}" for d in pub]
+        corpo.append(f'\n🔗 <a href="{escape(item.url, quote=True)}">Ver a edição</a>')
+        publico = _publico("\n".join(corpo))
+    return Alerta(item, "\n".join(linhas), enviar=True, texto_publico=publico)
 
 
 def rodar(fonte: Fonte) -> list[Alerta]:

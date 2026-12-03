@@ -41,6 +41,10 @@ OLLAMA_TIMEOUT_S = _int("OLLAMA_TIMEOUT_S", 900)
 TELEGRAM_TOKEN = _txt("TELEGRAM_TOKEN")
 # Onde caem os alertas do Radar (pode ser um grupo da equipe).
 TELEGRAM_CHAT_RADAR = _txt("TELEGRAM_CHAT_RADAR")
+# Canal público (opcional): recebe só a versão factual (título, resumo e link), sem ângulo nem manchete.
+TELEGRAM_CHAT_PUBLICO = _txt("TELEGRAM_CHAT_PUBLICO")
+PUBLICO_RELEVANCIA_MINIMA = _int("PUBLICO_RELEVANCIA_MINIMA", 3)
+PUBLICO_ASSINATURA = _txt("PUBLICO_ASSINATURA", "📡 Sob Vigia · Gravataí")
 
 # --- Radar ---
 INTERVALO_RAPIDO_MIN = _int("INTERVALO_RAPIDO_MIN", 5)    # Câmara, Diário Oficial, notícias oficiais
