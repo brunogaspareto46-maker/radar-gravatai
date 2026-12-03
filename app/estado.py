@@ -107,3 +107,9 @@ def marcar_aviso(nome: str) -> None:
     with _lock:
         _carregar().setdefault("avisos", {})[nome] = time.time()
         salvar()
+
+
+def limpar_aviso(nome: str) -> None:
+    with _lock:
+        if _carregar().get("avisos", {}).pop(nome, None) is not None:
+            salvar()

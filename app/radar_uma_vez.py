@@ -62,10 +62,42 @@ def aviso_ligado() -> None:
     estado.marcar_aviso("radar_ligado")
 
 
+def publicar_no_canal(texto_html: str) -> bool:
+    """Posta no canal público. Se falhar, avisa no chat da redação (uma vez até voltar a funcionar)."""
+    try:
+        enviar(texto_html, chat=config.TELEGRAM_CHAT_PUBLICO, previa=True)
+    except Exception as e:
+        log.exception("Não consegui publicar no canal público")
+        if not estado.aviso_feito("canal_erro"):
+            enviar("⚠️ <b>Não consegui postar no canal público.</b>\n"
+                   f"<code>{escape(str(e)[:300])}</code>\n\n"
+                   "Confira se o bot é administrador do canal com permissão de publicar e se o segredo "
+                   "TELEGRAM_CHAT_PUBLICO tem o @ certo do canal. Os seus alertas continuam chegando aqui.")
+            estado.marcar_aviso("canal_erro")
+        return False
+    if estado.aviso_feito("canal_erro"):
+        estado.limpar_aviso("canal_erro")
+        if estado.aviso_feito("canal_publico"):  # na primeira conexão, quem avisa é conectar_canal()
+            enviar("✅ O canal público voltou a receber posts.")
+    return True
+
+
+def conectar_canal() -> None:
+    """Primeira vez com o canal configurado: post de apresentação e confirmação para a redação."""
+    if publicar_no_canal("📡 <b>Gravataí Agora · Sob Vigia</b>\n\n"
+                         "As notícias de Gravataí assim que saem: Câmara, Prefeitura, Diário Oficial, "
+                         "licitações e imprensa local. Cada post traz um resumo e o link da fonte original."):
+        estado.marcar_aviso("canal_publico")
+        enviar(f"✅ <b>Canal público conectado</b> ({escape(config.TELEGRAM_CHAT_PUBLICO)}). "
+               "A partir de agora, as notícias com nota 3 ou mais também vão pra lá.")
+
+
 def main() -> int:
     if not config.TELEGRAM_TOKEN or not config.TELEGRAM_CHAT_RADAR:
         log.error("Configure TELEGRAM_TOKEN e TELEGRAM_CHAT_RADAR (veja o LEIA-ME).")
         return 1
+    if config.TELEGRAM_CHAT_PUBLICO and not estado.aviso_feito("canal_publico"):
+        conectar_canal()
     agora = time.time()
     total = 0
     for fonte in radar.ativas():
@@ -88,10 +120,7 @@ def main() -> int:
                 enviar(a.texto_html)
                 total += 1
             if a.texto_publico and config.TELEGRAM_CHAT_PUBLICO:
-                try:  # problema no canal não pode travar os alertas da redação
-                    enviar(a.texto_publico, chat=config.TELEGRAM_CHAT_PUBLICO, previa=True)
-                except Exception:
-                    log.exception("Não consegui publicar no canal público")
+                publicar_no_canal(a.texto_publico)  # se falhar, não trava os alertas da redação
             estado.marcar_vistos(fonte.nome, [a.item.uid])  # só depois de enviar: nada se perde
         log.info("%s: %d novo(s)", fonte.nome, len(alertas))
     if not estado.aviso_feito("radar_ligado"):
