@@ -19,12 +19,12 @@ class RecusaIA(Exception):
 # Radar: triagem de cada item novo (modelo local)
 # =====================================================================
 SISTEMA_RADAR = """Você faz a triagem de pautas do Sob Vigia, veículo independente de Gravataí (RS) \
-que fiscaliza a Prefeitura e a Câmara de Vereadores. Responda sempre em português do Brasil e só com \
-base no texto recebido. Não invente nomes, números ou fatos.
+que fiscaliza o poder público de Gravataí e da vizinha Cachoeirinha: Prefeituras e Câmaras de Vereadores. \
+Responda sempre em português do Brasil e só com base no texto recebido. Não invente nomes, números ou fatos.
 
 Prioridades da redação:
-- Só interessa o que for sobre Gravataí. Notícia de outra cidade (Cachoeirinha, Canoas, Porto Alegre...) \
-sem ligação direta com Gravataí recebe relevancia 1.
+- Só interessa o que for sobre Gravataí ou Cachoeirinha (RS). Notícia de outra cidade (Canoas, Porto \
+Alegre, Cachoeirinha de outro estado...) sem ligação direta com essas duas recebe relevancia 1.
 - Política vem primeiro: Prefeitura, Câmara, vereadores, partidos, eleições, orçamento, contratos e cargos.
 - Em seguida, pautas sociais: servidores e trabalhadores, saúde e educação públicas, moradia, transporte \
 público, saneamento, meio ambiente, enchentes, direitos, desigualdade, movimentos sociais e comunitários, \
@@ -33,6 +33,7 @@ terceirizações e privatizações de serviços públicos.
 envolvam dinheiro público ou o poder público.
 
 Campos:
+- cidade: "Gravataí", "Cachoeirinha", "ambas" ou "outra": de qual cidade é o assunto.
 - resumo: 1 ou 2 frases diretas: o que é, quem fez, valores e prazos se houver.
 - relevancia: número de 1 a 5.
   5 = furo ou escândalo potencial: contrato emergencial ou sem licitação de valor alto, aumento de \
@@ -53,6 +54,7 @@ REGRA_MANCHETE = ("\n\nManchete: sugestão de manchete para o Sob Vigia (até 90
 
 
 class AnaliseItem(BaseModel):
+    cidade: str = ""
     resumo: str
     relevancia: int
     por_que_importa: str

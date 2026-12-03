@@ -28,6 +28,12 @@ class Fonte:
     rapida = True            # True = INTERVALO_RAPIDO_MIN, False = INTERVALO_LENTO_MIN
     tipo_analise = "item"    # "item" (um alerta por item) ou "diario" (edição inteira do Diário Oficial)
     max_por_rodada = 15      # proteção contra enxurrada
+    publico = True           # False = nunca vai para o canal público (ex.: fontes de Cachoeirinha)
+
+    def __init__(self, **ajustes):
+        """Permite reaproveitar a mesma fonte para outra cidade, ex.: CamaraDocumentos(base=..., nome=...)."""
+        for chave, valor in ajustes.items():
+            setattr(self, chave, valor)
 
     def listar(self) -> list[Item]:
         """Retorna os itens mais recentes visíveis na fonte (novos e antigos)."""

@@ -17,6 +17,7 @@ Você não instala nada e não contrata servidor. Só cria três contas gratuita
 | YouTube da Câmara | Sessões, comissões e transmissões | 5 min |
 | Sites locais | Giro de Gravataí e O Repórter (só o que for de Gravataí) | 5 min |
 | Seguinte | Pelo Google Notícias (o site bloqueia leitura direta) | 30 min |
+| **Cachoeirinha** · Câmara, Prefeitura e PNCP | Documentos e notícias da Câmara, notícias da Prefeitura, licitações e contratos. Só no chat da redação, nunca no canal público | 5 a 30 min |
 | PNCP · licitações e contratos | Pregões, dispensas, inexigibilidades e contratos de Gravataí | 30 min |
 | Google Notícias | O que a imprensa publicou sobre Gravataí | 30 min |
 

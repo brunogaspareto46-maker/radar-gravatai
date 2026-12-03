@@ -1,4 +1,4 @@
-"""Câmara Municipal de Gravataí (www.cmgravatai.rs.gov.br).
+"""Câmaras Municipais de Gravataí e Cachoeirinha (mesmo sistema de site).
 
 O site lista os documentos em ordem de protocolo (mais novos primeiro) em /documentos:
 projetos de lei, pedidos de informação, requerimentos, pautas, pareceres, vetos, atas...
@@ -13,6 +13,7 @@ from pypdf import PdfReader
 from .base import Fonte, Item, cliente_http
 
 BASE = "https://www.cmgravatai.rs.gov.br"
+BASE_CACHOEIRINHA = "https://www.cmcachoeirinha.rs.gov.br"
 RE_DOC = re.compile(r"^/documento/([a-z0-9-]+)-(\d+)$")
 RE_NOT = re.compile(r"^/noticia/([a-z0-9-]+)-(\d+)$")
 
@@ -35,11 +36,12 @@ def _texto_pdf(conteudo: bytes, limite: int = 60_000) -> str:
 
 class CamaraDocumentos(Fonte):
     nome = "camara_documentos"
-    rotulo = "Câmara · Documento"
+    rotulo = "Câmara de Gravataí · Documento"
+    base = BASE
 
     def listar(self) -> list[Item]:
         with cliente_http() as http:
-            r = http.get(f"{BASE}/documentos")
+            r = http.get(f"{self.base}/documentos")
             r.raise_for_status()
         sopa = BeautifulSoup(r.text, "lxml")
         itens, vistos = [], set()
@@ -50,7 +52,7 @@ class CamaraDocumentos(Fonte):
                 continue
             slug, doc_id = m.groups()
             vistos.add(doc_id)
-            itens.append(Item(fonte=self.nome, uid=doc_id, titulo=_texto(a) or slug, url=BASE + href,
+            itens.append(Item(fonte=self.nome, uid=doc_id, titulo=_texto(a) or slug, url=self.base + href,
                               extra={"slug": slug}))
         if not itens:
             raise RuntimeError("Nenhum documento encontrado na listagem: o layout do site pode ter mudado.")
@@ -101,11 +103,12 @@ class CamaraDocumentos(Fonte):
 
 class CamaraNoticias(Fonte):
     nome = "camara_noticias"
-    rotulo = "Câmara · Notícia oficial"
+    rotulo = "Câmara de Gravataí · Notícia oficial"
+    base = BASE
 
     def listar(self) -> list[Item]:
         with cliente_http() as http:
-            r = http.get(f"{BASE}/noticias")
+            r = http.get(f"{self.base}/noticias")
             r.raise_for_status()
         sopa = BeautifulSoup(r.text, "lxml")
         itens, vistos = [], set()
@@ -115,7 +118,7 @@ class CamaraNoticias(Fonte):
                 continue
             vistos.add(m.group(2))
             titulo = _texto(a) or m.group(1).replace("-", " ")
-            itens.append(Item(fonte=self.nome, uid=m.group(2), titulo=titulo, url=BASE + a["href"].strip()))
+            itens.append(Item(fonte=self.nome, uid=m.group(2), titulo=titulo, url=self.base + a["href"].strip()))
         if not itens:
             raise RuntimeError("Nenhuma notícia encontrada: o layout do site pode ter mudado.")
         return itens

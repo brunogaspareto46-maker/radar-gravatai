@@ -1,4 +1,4 @@
-"""Notícias oficiais da Prefeitura (gravatai.atende.net/cidadao/noticia).
+"""Notícias oficiais das Prefeituras de Gravataí e Cachoeirinha (portal atende.net, da IPM).
 
 O portal da IPM monta a lista de notícias com JavaScript, então usamos um navegador
 sem tela (Playwright/Chromium) só para esta fonte.
@@ -8,6 +8,7 @@ import re
 from .base import Fonte, Item
 
 LISTA = "https://gravatai.atende.net/cidadao/noticia"
+LISTA_CACHOEIRINHA = "https://cachoeirinha.atende.net/cidadao/noticia"
 
 
 def _limpar(t: str) -> str:
@@ -16,7 +17,8 @@ def _limpar(t: str) -> str:
 
 class PrefeituraNoticias(Fonte):
     nome = "prefeitura_noticias"
-    rotulo = "Prefeitura · Notícia oficial"
+    rotulo = "Prefeitura de Gravataí · Notícia oficial"
+    lista = LISTA
 
     def listar(self) -> list[Item]:
         from playwright.sync_api import sync_playwright
@@ -25,7 +27,7 @@ class PrefeituraNoticias(Fonte):
             nav = p.chromium.launch(args=["--no-sandbox"])
             try:
                 pagina = nav.new_page()
-                pagina.goto(LISTA, wait_until="domcontentloaded", timeout=60_000)
+                pagina.goto(self.lista, wait_until="domcontentloaded", timeout=60_000)
                 pagina.wait_for_selector("a.registroConsultaNoticia", timeout=60_000)
                 dados = pagina.eval_on_selector_all(
                     "a.registroConsultaNoticia",

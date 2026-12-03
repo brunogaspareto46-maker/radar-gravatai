@@ -23,7 +23,7 @@ def _texto(el) -> str:
 
 class DiarioOficial(Fonte):
     nome = "diario_oficial"
-    rotulo = "Diário Oficial do Município"
+    rotulo = "Diário Oficial de Gravataí"
     tipo_analise = "diario"
     max_por_rodada = 4
 

@@ -10,6 +10,7 @@ from .base import Fonte, Item
 log = logging.getLogger(__name__)
 
 ICONE = {5: "🔴", 4: "🟠", 3: "🟡", 2: "⚪", 1: "▫️"}
+REGIONAIS = ("sites_locais", "google_noticias")  # fontes que misturam Gravataí, Cachoeirinha e outras cidades
 
 
 @dataclass
@@ -28,12 +29,16 @@ def _alerta_item(fonte: Fonte, item: Item) -> Alerta:
     try:
         a = ia.analisar_item(fonte.rotulo, item.titulo, item.url, item.texto)
         rel, resumo, porque, angulo, manchete = a.relevancia, a.resumo, a.por_que_importa, a.angulo, a.manchete
-        analisado = True
+        analisado, cidade = True, a.cidade.strip().lower()
     except Exception as e:  # sem análise, o alerta sai assim mesmo: melhor saber do que perder
         log.warning("Falha na análise de %s/%s: %s", fonte.nome, item.uid, e)
         rel, resumo, porque, angulo, manchete = 3, "(não foi possível analisar automaticamente)", "", "", ""
-        analisado = False  # sem resumo confiável, nada vai para o canal público
-    partes = [f"{ICONE[rel]} <b>{escape(fonte.rotulo)}</b>", f"<b>{escape(item.titulo)}</b>"]
+        analisado, cidade = False, ""  # sem resumo confiável, nada vai para o canal público
+    regional = fonte.nome in REGIONAIS
+    rotulo = fonte.rotulo
+    if regional and "cachoeirinha" in cidade:
+        rotulo += " · 📍 Cachoeirinha"
+    partes = [f"{ICONE[rel]} <b>{escape(rotulo)}</b>", f"<b>{escape(item.titulo)}</b>"]
     if item.data:
         partes.append(f"<i>{escape(item.data)}</i>")
     partes.append("")
@@ -46,8 +51,10 @@ def _alerta_item(fonte: Fonte, item: Item) -> Alerta:
         partes.append(f"📣 <b>Manchete:</b> {escape(manchete)}")
     partes.append(f'\n🔗 <a href="{escape(item.url, quote=True)}">Abrir</a>  ·  relevância {rel}/5')
     publico = ""
-    if analisado and rel >= config.PUBLICO_RELEVANCIA_MINIMA:
-        origem = item.data.split(" · ")[0] if fonte.nome in ("sites_locais", "google_noticias") else fonte.rotulo
+    # Canal público: só Gravataí. Nas fontes que misturam cidades, vale o que a IA disse.
+    de_gravatai = ("grava" in cidade or "ambas" in cidade) if regional else "cachoeirinha" not in cidade
+    if analisado and fonte.publico and de_gravatai and rel >= config.PUBLICO_RELEVANCIA_MINIMA:
+        origem = item.data.split(" · ")[0] if regional else fonte.rotulo
         publico = _publico(f"<b>{escape(item.titulo)}</b>\n\n{escape(resumo)}\n\n"
                            f'🔗 <a href="{escape(item.url, quote=True)}">{escape(origem)}</a>')
     return Alerta(item, "\n".join(partes), enviar=rel >= config.RELEVANCIA_MINIMA, texto_publico=publico)
@@ -72,7 +79,7 @@ def _alerta_diario(fonte: Fonte, item: Item) -> Alerta:
     linhas.append(link)
     pub = [d for d in a.destaques if d.relevancia >= config.PUBLICO_RELEVANCIA_MINIMA]
     publico = ""
-    if pub:
+    if pub and fonte.publico:
         corpo = [f"📰 <b>Diário Oficial de Gravataí</b> — {escape(item.data)}", ""]
         corpo += [f"• <b>{escape(d.titulo)}</b>: {escape(d.resumo)}" for d in pub]
         corpo.append(f'\n🔗 <a href="{escape(item.url, quote=True)}">Ver a edição</a>')
