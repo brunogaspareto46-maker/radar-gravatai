@@ -95,3 +95,15 @@ def status_fontes() -> list[dict]:
     with _lock:
         return [{"fonte": n, **{k: v for k, v in f.items() if k != "vistos"}}
                 for n, f in sorted(_carregar()["fontes"].items())]
+
+
+def aviso_feito(nome: str) -> bool:
+    """Avisos que só devem sair uma vez (ex.: "Radar ligado")."""
+    with _lock:
+        return bool(_carregar().get("avisos", {}).get(nome))
+
+
+def marcar_aviso(nome: str) -> None:
+    with _lock:
+        _carregar().setdefault("avisos", {})[nome] = time.time()
+        salvar()

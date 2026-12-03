@@ -45,6 +45,23 @@ def enviar(texto_html: str) -> None:
             break
 
 
+def aviso_ligado() -> None:
+    """Mensagem única quando o Radar começa a funcionar: confirma que o Telegram está certo."""
+    linhas = []
+    for fonte in radar.ativas():
+        f = next((x for x in estado.status_fontes() if x["fonte"] == fonte.nome), {})
+        if f.get("falhas"):
+            linhas.append(f"⚠️ {escape(fonte.rotulo)}: com falha, vou continuar tentando")
+        elif f.get("inicializada"):
+            linhas.append(f"✅ {escape(fonte.rotulo)}")
+        else:
+            linhas.append(f"⏳ {escape(fonte.rotulo)}: entra na próxima rodada")
+    enviar("📡 <b>Radar Gravataí ligado!</b>\n\n"
+           "Já guardei o que estava publicado. A partir de agora, te aviso aqui só do que for novo.\n\n"
+           "<b>Fontes monitoradas:</b>\n" + "\n".join(linhas))
+    estado.marcar_aviso("radar_ligado")
+
+
 def main() -> int:
     if not config.TELEGRAM_TOKEN or not config.TELEGRAM_CHAT_RADAR:
         log.error("Configure TELEGRAM_TOKEN e TELEGRAM_CHAT_RADAR (veja o LEIA-ME).")
@@ -72,6 +89,8 @@ def main() -> int:
                 total += 1
             estado.marcar_vistos(fonte.nome, [a.item.uid])  # só depois de enviar: nada se perde
         log.info("%s: %d novo(s)", fonte.nome, len(alertas))
+    if not estado.aviso_feito("radar_ligado"):
+        aviso_ligado()
     estado.salvar()
     log.info("Rodada concluída: %d alerta(s) enviado(s).", total)
     return 0
