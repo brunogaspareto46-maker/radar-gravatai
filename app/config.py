@@ -45,7 +45,7 @@ INTERVALO_LENTO_MIN = _int("INTERVALO_LENTO_MIN", 30)     # PNCP, Google Notíci
 RELEVANCIA_MINIMA = _int("RELEVANCIA_MINIMA", 2)          # 1 a 5: abaixo disso o alerta não é enviado
 FONTES_DESLIGADAS = set(_lista("FONTES_DESLIGADAS"))
 YOUTUBE_CANAIS = _lista("YOUTUBE_CANAIS", "UC-fyfw7PSa-WFhfNbMwkWcw")  # canal da Câmara de Gravataí
-GOOGLE_NEWS_BUSCAS = _lista("GOOGLE_NEWS_BUSCAS", "Gravataí")
+GOOGLE_NEWS_BUSCAS = _lista("GOOGLE_NEWS_BUSCAS", "Gravataí,site:seguinte.inf.br")  # o Seguinte bloqueia leitura direta
 # Feeds RSS de sites de notícia locais (sites WordPress: endereço + /feed/)
 SITES_LOCAIS = _lista("SITES_LOCAIS", "https://girodegravatai.com.br/feed/,https://www.oreporter.net/feed/")
 PNCP_CNPJ_PREFEITURA = _txt("PNCP_CNPJ_PREFEITURA", "87890992000158")

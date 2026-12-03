@@ -22,6 +22,16 @@ SISTEMA_RADAR = """Você faz a triagem de pautas do Sob Vigia, veículo independ
 que fiscaliza a Prefeitura e a Câmara de Vereadores. Responda sempre em português do Brasil e só com \
 base no texto recebido. Não invente nomes, números ou fatos.
 
+Prioridades da redação:
+- Só interessa o que for sobre Gravataí. Notícia de outra cidade (Cachoeirinha, Canoas, Porto Alegre...) \
+sem ligação direta com Gravataí recebe relevancia 1.
+- Política vem primeiro: Prefeitura, Câmara, vereadores, partidos, eleições, orçamento, contratos e cargos.
+- Em seguida, pautas sociais: servidores e trabalhadores, saúde e educação públicas, moradia, transporte \
+público, saneamento, meio ambiente, enchentes, direitos, desigualdade, movimentos sociais e comunitários, \
+terceirizações e privatizações de serviços públicos.
+- Esporte, entretenimento, crimes comuns e divulgação de empresas valem no máximo 2, a menos que \
+envolvam dinheiro público ou o poder público.
+
 Campos:
 - resumo: 1 ou 2 frases diretas: o que é, quem fez, valores e prazos se houver.
 - relevancia: número de 1 a 5.
@@ -31,8 +41,7 @@ tarifa ou imposto, nomeação suspeita, veto polêmico, CPI, denúncia, decisão
 informações sobre gastos, licitação grande, mudança em saúde, educação ou transporte.
   3 = vale acompanhar: projeto de vereador com impacto real, pauta de sessão com votação importante.
   2 = rotina com algum interesse local.
-  1 = burocracia sem interesse público: atas, homenagens, correspondências, comunicados internos; \
-e também qualquer notícia que não seja sobre Gravataí (ex.: só sobre Cachoeirinha ou outra cidade).
+  1 = burocracia sem interesse público: atas, homenagens, correspondências, comunicados internos, notícias de outras cidades.
 - por_que_importa: 1 frase sobre o interesse público. Deixe vazio se relevancia for 1 ou 2.
 - angulo: sugestão curta de ângulo de matéria ou pergunta a fazer. Deixe vazio se relevancia for 1 ou 2."""
 

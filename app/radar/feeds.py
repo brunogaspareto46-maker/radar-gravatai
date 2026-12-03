@@ -44,11 +44,14 @@ class GoogleNoticias(Fonte):
     max_por_rodada = 25
 
     def listar(self) -> list[Item]:
-        itens = []
+        itens, vistos = [], set()
         for busca in config.GOOGLE_NEWS_BUSCAS:
             url = (f"https://news.google.com/rss/search?q={quote(busca)}+when:2d"
                    "&hl=pt-BR&gl=BR&ceid=BR:pt-419")
             for e in _ler_feed(url).entries:
+                if (e.get("id") or e.link) in vistos:  # a mesma notícia pode aparecer em duas buscas
+                    continue
+                vistos.add(e.get("id") or e.link)
                 veiculo = (e.get("source") or {}).get("title", "")
                 itens.append(Item(fonte=self.nome, uid=e.get("id") or e.link, titulo=e.title, url=e.link,
                                   data=f"{veiculo} · {e.get('published', '')[:16]}",

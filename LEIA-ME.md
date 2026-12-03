@@ -16,6 +16,7 @@ Você não instala nada e não contrata servidor. Só cria três contas gratuita
 | Prefeitura · notícias | Notícias oficiais da Prefeitura | 5 min |
 | YouTube da Câmara | Sessões, comissões e transmissões | 5 min |
 | Sites locais | Giro de Gravataí e O Repórter (só o que for de Gravataí) | 5 min |
+| Seguinte | Pelo Google Notícias (o site bloqueia leitura direta) | 30 min |
 | PNCP · licitações e contratos | Pregões, dispensas, inexigibilidades e contratos de Gravataí | 30 min |
 | Google Notícias | O que a imprensa publicou sobre Gravataí | 30 min |
 
