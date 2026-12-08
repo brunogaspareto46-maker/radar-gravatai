@@ -129,3 +129,8 @@ app/ia.py                            instruções da IA
 app/llm_api.py                       conexão com a IA gratuita (Groq ou compatível)
 app/estado.py                        memória do que já foi visto
 ```
+
+### Bot só para o Vigia (opcional)
+Crie outro bot no @BotFather, mande "oi" para ele e crie dois segredos: `VIGIA_TELEGRAM_TOKEN` (o token do
+bot novo) e `VIGIA_TELEGRAM_CHAT` (o ID do seu chat; para conversa privada é o mesmo número do
+`TELEGRAM_CHAT_RADAR`). Sem esses segredos, o Vigia usa o bot do Radar.

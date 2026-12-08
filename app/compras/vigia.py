@@ -9,6 +9,7 @@ Duas frentes:
   concorrentes com sócio em comum, fracionamento de dispensas, preço homologado.
 Tudo vai só para o chat da redação. São indícios para apurar, nunca acusação pronta.
 """
+import hashlib
 import logging
 import sys
 import tempfile
@@ -220,11 +221,13 @@ def main() -> int:
                 enviar(texto)
                 total += 1
             estado.salvar()
-    if not estado.aviso_feito("vigia_ligado"):
+    # Mensagem de boas-vindas uma vez por bot (se trocar para um bot só do Vigia, ele se apresenta de novo).
+    ligado = "vigia_ligado_" + hashlib.sha256(config.TELEGRAM_TOKEN.encode()).hexdigest()[:8]
+    if not estado.aviso_feito(ligado):
         enviar("🚩 <b>Vigia de Compras ligado!</b>\n\nA cada 3 horas eu comparo os preços das compras de "
                "Gravataí e Cachoeirinha com o que outros órgãos do RS pagaram e checo as empresas vencedoras. "
                "Só te aviso quando encontrar algum indício.")
-        estado.marcar_aviso("vigia_ligado")
+        estado.marcar_aviso(ligado)
     estado.salvar()
     log.info("Vigia concluído: %d alerta(s).", total)
     return 0
