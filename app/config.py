@@ -60,6 +60,21 @@ IBGE_GRAVATAI = "4309209"
 IBGE_CACHOEIRINHA = "4303103"
 PNCP_CNPJ_CACHOEIRINHA = _txt("PNCP_CNPJ_CACHOEIRINHA", "87990800000185")
 
+# --- Vigia de Compras ---
+COMPRAS_FATOR_ALERTA = float(_txt("COMPRAS_FATOR_ALERTA", "1.5"))       # alerta se pagar 1,5x a mediana do RS
+COMPRAS_MIN_COMPARAVEIS = _int("COMPRAS_MIN_COMPARAVEIS", 5)            # compras parecidas exigidas para comparar
+COMPRAS_EXCESSO_MINIMO = float(_txt("COMPRAS_EXCESSO_MINIMO", "2000"))  # R$ pagos a mais no item, no mínimo
+COMPRAS_VALOR_MINIMO_ITEM = float(_txt("COMPRAS_VALOR_MINIMO_ITEM", "3000"))  # ignora itens pequenos
+COMPRAS_ITENS_POR_COMPRA = _int("COMPRAS_ITENS_POR_COMPRA", 12)         # itens de maior valor analisados
+# Limite da dispensa por valor para compras (Lei 14.133, art. 75, II), atualizado todo ano por decreto.
+COMPRAS_LIMITE_DISPENSA = float(_txt("COMPRAS_LIMITE_DISPENSA", "62725.59"))
+TRANSPARENCIA_CHAVE = _txt("TRANSPARENCIA_CHAVE")  # opcional: Portal da Transparência (empresas punidas)
+# Órgãos no LicitaCon (TCE-RS): código do órgão -> (cidade, CNPJ no PNCP)
+COMPRAS_ORGAOS = {
+    "49100": ("Gravataí", PNCP_CNPJ_PREFEITURA),
+    "43100": ("Cachoeirinha", PNCP_CNPJ_CACHOEIRINHA),
+}
+
 # --- Arquivos ---
 DATA_DIR = Path(_txt("DATA_DIR", "./dados"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,76 @@
+name: Vigia de Compras
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # a cada 3 horas (o GitHub às vezes atrasa ou pula)
+  workflow_dispatch:         # botão "Run workflow" / cron-job.org
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigia-compras
+  cancel-in-progress: false
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-radar.txt
+
+      - name: Instalar dependências
+        run: pip install -r requirements-radar.txt
+
+      - name: Data de hoje
+        id: hoje
+        run: echo "data=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Recuperar índice de preços do RS
+        uses: actions/cache/restore@v4
+        with:
+          path: compras/precos_rs.sqlite
+          key: precos-${{ steps.hoje.outputs.data }}
+          restore-keys: precos-
+
+      - name: Recuperar memória do Vigia
+        uses: actions/cache/restore@v4
+        with:
+          path: compras/estado.json
+          key: compras-estado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compras-estado-
+
+      - name: Rodar o Vigia de Compras
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_RADAR: ${{ secrets.TELEGRAM_CHAT_RADAR }}
+          IA_API_KEY: ${{ secrets.IA_API_KEY }}
+          IA_API_URL: ${{ vars.IA_API_URL }}
+          IA_MODELOS: ${{ vars.IA_MODELOS }}
+          TRANSPARENCIA_CHAVE: ${{ secrets.TRANSPARENCIA_CHAVE }}
+          COMPRAS_FATOR_ALERTA: ${{ vars.COMPRAS_FATOR_ALERTA }}
+          COMPRAS_LIMITE_DISPENSA: ${{ vars.COMPRAS_LIMITE_DISPENSA }}
+          DATA_DIR: compras
+          ESTADO_PATH: compras/estado.json
+        run: python -m app.compras.vigia
+
+      - name: Guardar memória do Vigia
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: compras/estado.json
+          key: compras-estado-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Guardar índice de preços do RS
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true   # já existe um índice de hoje: tudo certo
+        with:
+          path: compras/precos_rs.sqlite
+          key: precos-${{ steps.hoje.outputs.data }}

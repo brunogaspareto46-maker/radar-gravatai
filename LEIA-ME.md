@@ -94,9 +94,34 @@ Em **Settings → Secrets and variables → Actions → aba Variables → New re
 | `IA_MODELOS` | `llama-3.3-70b-versatile` | Escolher os modelos da Groq |
 | `IA_API_URL` | `https://openrouter.ai/api/v1` | Usar outro serviço gratuito compatível (a chave vai em `IA_API_KEY`) |
 
+## Vigia de Compras
+Um segundo robô, que roda a cada 3 horas e procura **indícios** nas compras das Prefeituras de Gravataí e
+Cachoeirinha. Os alertas (🚩) vão só para o chat da redação, nunca para o canal público.
+
+| Frente | Fonte | O que checa |
+|---|---|---|
+| Compras novas | PNCP (tempo real) | Preço estimado de cada item contra o que órgãos do RS pagaram; quando sai o resultado, preço homologado e empresa vencedora |
+| Compras concluídas | LicitaCon, do TCE-RS (semanas de atraso) | Preço homologado, concorrente único, concorrentes com sócio ou endereço em comum, várias dispensas para a mesma empresa (fracionamento), dispensas emergenciais grandes |
+| Empresas vencedoras | Receita Federal (BrasilAPI) e, com chave, Portal da Transparência | Empresa recém-aberta, capital social minúsculo perto do contrato, MEI com contrato grande, situação irregular, empresa punida |
+
+**Preço de referência:** todo dia o Vigia monta um índice com os preços homologados de todos os órgãos do
+RS no ano atual e no anterior (dados abertos do TCE-RS). Para cada item caro, ele acha compras parecidas,
+pede à IA para confirmar que é o mesmo produto e compara com a mediana. Alerta quando o preço passa de 1,5x
+a mediana em pelo menos 5 compras e a diferença passa de R$ 2 mil no item.
+
+**Opcional, empresas punidas:** cadastre o e-mail em https://portaldatransparencia.gov.br/api-de-dados/cadastrar-email,
+receba a chave e crie o segredo `TRANSPARENCIA_CHAVE`.
+
+**Ajustes (aba Variables):** `COMPRAS_FATOR_ALERTA` (padrão `1.5`) e `COMPRAS_LIMITE_DISPENSA`
+(limite da dispensa por valor do ano, padrão `62725.59`: atualize quando sair o decreto do ano).
+
+Preço varia com quantidade, marca, frete e prazo. Todo 🚩 é ponto de partida para apurar, nunca matéria pronta.
+
 ## Estrutura do código
 ```
 .github/workflows/radar.yml          agendamento no GitHub (a cada 5 min)
+.github/workflows/vigia-compras.yml  Vigia de Compras (a cada 3 horas)
+app/compras/                         índice de preços, PNCP, TCE-RS e checagem de empresas
 .github/workflows/descobrir-chat.yml mostra o ID do chat do Telegram
 app/radar_uma_vez.py                 uma rodada do Radar
 app/radar/                           coletores de cada fonte

@@ -113,3 +113,9 @@ def limpar_aviso(nome: str) -> None:
     with _lock:
         if _carregar().get("avisos", {}).pop(nome, None) is not None:
             salvar()
+
+
+def dados(nome: str) -> dict:
+    """Um dicionário guardado na memória, para quem precisar de mais que "visto/não visto"."""
+    with _lock:
+        return _carregar().setdefault("dados", {}).setdefault(nome, {})
